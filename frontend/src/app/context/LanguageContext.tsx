@@ -39,38 +39,6 @@ const kn: Record<string, string> = {
   'user': 'ಬಳಕೆದಾರ', 'admin': 'ನಿರ್ವಾಹಕ',
 };
 
-const textSources = new WeakMap<Text, string>();
-const attributeNames = ['placeholder', 'aria-label', 'title'];
-
-function translatePage(language: Language) {
-  const translate = (source: string) => language === 'kn' ? (kn[source] || source) : source;
-  const ignored = (element: Element | null) => !element || Boolean(element.closest('script, style, code, pre, .leaflet-container, [data-no-i18n]'));
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  const nodes: Text[] = [];
-  while (walker.nextNode()) nodes.push(walker.currentNode as Text);
-  nodes.forEach((node) => {
-    if (ignored(node.parentElement)) return;
-    const source = textSources.get(node) ?? node.nodeValue ?? '';
-    if (!textSources.has(node)) textSources.set(node, source);
-    const prefix = source.match(/^\s*/)?.[0] || '';
-    const suffix = source.match(/\s*$/)?.[0] || '';
-    const translated = `${prefix}${translate(source.trim())}${suffix}`;
-    if (node.nodeValue !== translated) node.nodeValue = translated;
-  });
-  document.querySelectorAll<HTMLElement>('*').forEach((element) => {
-    if (ignored(element)) return;
-    attributeNames.forEach((name) => {
-      const current = element.getAttribute(name);
-      if (current === null) return;
-      const key = `i18nSource${name}`;
-      const source = element.dataset[key] || current;
-      element.dataset[key] = source;
-      const translated = translate(source);
-      if (current !== translated) element.setAttribute(name, translated);
-    });
-  });
-}
-
 const phrases: Record<Language, Record<string, string>> = {
   en: { dashboard: 'Dashboard', properties: 'My Properties', marketplace: 'Marketplace', applications: 'Applications', search: 'Property Search', valuation: 'Land Valuation', more: 'More', signOut: 'Sign out', kannada: 'ಕನ್ನಡ' },
   kn: { dashboard: 'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್', properties: 'ನನ್ನ ಆಸ್ತಿಗಳು', marketplace: 'ಮಾರುಕಟ್ಟೆ', applications: 'ಅರ್ಜಿಗಳು', search: 'ಆಸ್ತಿ ಹುಡುಕಾಟ', valuation: 'ಭೂಮಿ ಮೌಲ್ಯಮಾಪನ', more: 'ಇನ್ನಷ್ಟು', signOut: 'ನಿರ್ಗಮಿಸಿ', kannada: 'English' },
@@ -82,21 +50,6 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     localStorage.setItem('geoledger-language', language);
     document.documentElement.lang = language === 'kn' ? 'kn' : 'en';
-    let frame = 0;
-    const scheduleTranslation = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        frame = 0;
-        translatePage(language);
-      });
-    };
-    // Keep observing React commits. The previous implementation disconnected
-    // the observer while translating, which could lose a batch of nodes during
-    // a language switch and leave a page partially translated.
-    const observer = new MutationObserver(scheduleTranslation);
-    scheduleTranslation();
-    observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: attributeNames });
-    return () => { observer.disconnect(); if (frame) window.cancelAnimationFrame(frame); };
   }, [language]);
   return <LanguageContext.Provider value={{ language, setLanguage, t: key => (language === 'kn' ? kn[key] : undefined) || phrases[language][key] || phrases.en[key] || key }}>{children}</LanguageContext.Provider>;
 };
