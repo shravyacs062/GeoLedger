@@ -4,7 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "compile": "hardhat compile",
+    "node": "hardhat node",
+    "deploy:local": "hardhat run deploy-local.js --network localhost",
+    "test:contract": "hardhat run test-contract.js --network localhost"
   },
   "keywords": [],
   "author": "",

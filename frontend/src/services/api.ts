@@ -29,9 +29,9 @@ export type MarketplaceListing = {
   asking_price: number; description: string; seller_name: string; status: string; is_demo: boolean;
 };
 
-const DEFAULT_API_URL = import.meta.env.DEV
-  ? '/api'
-  : `${window.location.protocol}//${window.location.hostname}:5000`;
+// VITE_API_BASE_URL is mandatory for a hosted frontend. Development keeps the
+// local Vite proxy; production never guesses a localhost or port-5000 API.
+const DEFAULT_API_URL = import.meta.env.DEV ? '/api' : '/api';
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || DEFAULT_API_URL;
 
 const client = axios.create({

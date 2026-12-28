@@ -29,6 +29,8 @@ def create_app(testing=False):
             raise RuntimeError("Set a unique SECRET_KEY of at least 32 characters in production")
         if not app.config["SESSION_COOKIE_SECURE"]:
             raise RuntimeError("SESSION_COOKIE_SECURE must be enabled in production")
+        if app.config["SESSION_COOKIE_SAMESITE"].lower() != "none":
+            raise RuntimeError("SESSION_COOKIE_SAMESITE=None is required for a cross-origin production frontend")
         if not app.config["ADMIN_EMAIL"] or not app.config["ADMIN_PASSWORD"]:
             raise RuntimeError("ADMIN_EMAIL and ADMIN_PASSWORD are required in production")
         if not app.config["FRONTEND_ORIGINS"] or any(
